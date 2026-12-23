@@ -60,47 +60,6 @@ Not yet implemented (planned, not shipped):
        width="900"/>
 </p>
 
-
-
-
-
-```mermaid
-flowchart LR
-    subgraph Browser
-        FE[React + Vite + Leaflet dashboard]
-    end
-
-    subgraph Backend["FastAPI backend (uvicorn :8000)"]
-        API["GET /api/icebergs<br/>POST /api/icebergs/id/predict<br/>POST /predict · GET /health"]
-        IS[iceberg_service<br/>USNIC CSV → BYU HTML fallback<br/>in-memory 1h cache]
-        PS[prediction_service<br/>historical ZIP → 16-feature vector]
-        MS[model_service<br/>3 × XGBoost JSON models]
-    end
-
-    subgraph ML["ml/ — training pipeline"]
-        TR[train_xgboost.py<br/>chronological cutoff split]
-        FT[features.py<br/>shared feature defs + lon wrap helpers]
-    end
-
-    subgraph Data["data/"]
-        ZIP[(PolarNavX_XGBoost_Training.zip<br/>515k rows, committed)]
-        RAW[(raw/ source files)]
-    end
-
-    USNIC[(USNIC Antarctic Icebergs)]
-    BYU[(NASA SCP / BYU)]
-
-    FE -- "/api/* (vite proxy)" --> API
-    API --> IS
-    API --> PS --> MS
-    PS --> ZIP
-    MS -. loads .-> TR
-    TR --> FT
-    IS --> USNIC
-    IS --> BYU
-    RAW --> TR
-```
-
 Data flow for a live prediction: `GET /api/icebergs` fetches and normalizes the latest upstream observations → `POST /api/icebergs/{id}/predict` finds the iceberg's most recent *historical* observation strictly before the live observation date → derives the 16 training features (deltas, velocities, haversine speed, calendar fields, `target_time_difference = 1.0`) → the three XGBoost models predict latitude and sin/cos longitude → `atan2` decodes longitude back to (−180, 180].
 
 The frontend talks only to `/api/*` paths; in development, Vite proxies them to `http://localhost:8000` (`frontend/vite.config.ts`).
