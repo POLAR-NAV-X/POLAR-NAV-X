@@ -54,6 +54,16 @@ Not yet implemented (planned, not shipped):
 
 ## Architecture
 
+<p align="center">
+  <img src="./polarnavx-architecture.gif"
+       alt="POLAR-NAV-X System Architecture"
+       width="900"/>
+</p>
+
+
+
+
+
 ```mermaid
 flowchart LR
     subgraph Browser
